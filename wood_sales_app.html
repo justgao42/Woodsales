@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🪵 ระบบขายไม้ - สวนป่า</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #1a5d1a 0%, #2e7d32 50%, #4caf50 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 16px 16px 0 0;
+            overflow: hidden;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            background: #f5f5f5;
+        }
+
+        .tab:hover {
+            background: #e8f5e9;
+        }
+
+        .tab.active {
+            background: white;
+            border-bottom-color: #2e7d32;
+            color: #2e7d32;
+        }
+
+        .tab-icon {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 0 0 16px 16px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Form Styles */
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a5d1a;
+            margin: 20px 0 12px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e8f5e9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: 'Prompt', sans-serif;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        input[readonly] {
+            background: #f5f5f5;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Wood Type Selector */
+        .wood-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .wood-type-btn {
+            padding: 14px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .wood-type-btn:hover {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .wood-type-btn.selected {
+            border-color: #2e7d32;
+            background: #e8f5e9;
+        }
+
+        .wood-type-btn .icon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .wood-type-btn .name {
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+        }
+
+        .wood-type-btn .desc {
+            font-size: 11px;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* Calculated Fields */
+        .calc-field {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border-color: #a5d6a7;
+        }
+
+        .total-field {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            border-color: #ffd54f;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a5d1a;
+            text-align: center;
+        }
+
+        /* Photo Upload */
+        .photo-upload {
+            border: 2px dashed #bdbdbd;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .photo-upload:hover {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .photo-upload.has-photo {
+            border-style: solid;
+            border-color: #4caf50;
+            padding: 10px;
+        }
+
+        .photo-upload input {
+            display: none;
+        }
+
+        .photo-upload .icon {
+            font-size: 40px;
+            color: #9e9e9e;
+        }
+
+        .photo-upload .text {
+            color: #666;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .photo-preview {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Prompt', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #eeeeee;
+        }
+
+        /* Summary Section */
+        .summary-card {
+            background: linear-gradient(135deg, #fff9c4 0%, #fff59d 100%);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .summary-title {
+            font-weight: 600;
+            color: #f57f17;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 18px;
+            color: #1a5d1a;
+            padding-top: 12px;
+        }
+
+        /* History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .history-table th {
+            background: #2e7d32;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .history-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .history-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-green { background: #c8e6c9; color: #2e7d32; }
+        .badge-blue { background: #bbdefb; color: #1565c0; }
+        .badge-orange { background: #ffe0b2; color: #e65100; }
+        .badge-purple { background: #e1bee7; color: #7b1fa2; }
+
+        /* Settings */
+        .price-setting {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .price-setting label {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .price-setting input {
+            width: 120px;
+            text-align: right;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #333;
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success { background: #2e7d32; }
+        .toast.error { background: #c62828; }
+
+        /* Date Filter */
+        .date-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .date-filter input {
+            flex: 1;
+        }
+
+        .date-filter .btn-filter {
+            padding: 12px 16px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .wood-type-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .tab {
+                padding: 10px 4px;
+                font-size: 11px;
+            }
+            
+            .tab-icon {
+                font-size: 18px;
+            }
+        }
+
+        /* Scaffold size selector */
+        .scaffold-sizes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .scaffold-size-btn {
+            padding: 8px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .scaffold-size-btn:hover {
+            border-color: #4caf50;
+        }
+
+        .scaffold-size-btn.selected {
+            border-color: #2e7d32;
+            background: #e8f5e9;
+        }
+
+        /* Teak calculator link */
+        .teak-calc-link {
+            display: block;
+            padding: 16px;
+            background: linear-gradient(135deg, #8d6e63 0%, #6d4c41 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .teak-calc-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(109, 76, 65, 0.3);
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9e9e9e;
+        }
+
+        .empty-state .icon {
+            font-size: 60px;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('record')">
+                <span class="tab-icon">📝</span>
+                บันทึกขาย
+            </div>
+            <div class="tab" onclick="switchTab('summary')">
+                <span class="tab-icon">📊</span>
+                สรุปวันนี้
+            </div>
+            <div class="tab" onclick="switchTab('history')">
+                <span class="tab-icon">📋</span>
+                ประวัติ
+            </div>
+            <div class="tab" onclick="switchTab('settings')">
+                <span class="tab-icon">⚙️</span>
+                ตั้งค่า
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Tab 1: Record Sale -->
+            <div id="tab-record" class="tab-content active">
+                <div class="section-title">🪵 เลือกประเภทไม้</div>
+                <div class="wood-type-grid">
+                    <div class="wood-type-btn selected" onclick="selectWoodType('eucalyptus_bulk')">
+                        <span class="icon">🌲</span>
+                        <span class="name">ยูคารวม</span>
+                        <span class="desc">ชั่งน้ำหนัก</span>
+                    </div>
+                    <div class="wood-type-btn" onclick="selectWoodType('eucalyptus_graded')">
+                        <span class="icon">📏</span>
+                        <span class="name">ยูคาคัด</span>
+                        <span class="desc">5นิ้ว × 1.3ม.</span>
+                    </div>
+                    <div class="wood-type-btn" onclick="selectWoodType('scaffold')">
+                        <span class="icon">🎋</span>
+                        <span class="name">ไม้นั่งร้าน</span>
+                        <span class="desc">ขายเป็นท่อน</span>
+                    </div>
+                    <div class="wood-type-btn" onclick="selectWoodType('teak')">
+                        <span class="icon">🌳</span>
+                        <span class="name">ไม้สัก</span>
+                        <span class="desc">ตารางกรมป่าไม้</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Form based on wood type -->
+                <div id="form-eucalyptus" class="wood-form">
+                    <div class="section-title">📅 ข้อมูลทั่วไป</div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>วันที่</label>
+                            <input type="date" id="sale_date" value="">
+                        </div>
+                        <div class="form-group">
+                            <label>เวลา</label>
+                            <input type="time" id="sale_time" value="">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>แปลงที่ตัด</label>
+                        <input type="text" id="plot_code" placeholder="เช่น S1-001">
+                    </div>
+
+                    <div class="section-title">🚛 ข้อมูลรถ</div>
+                    <div class="form-group">
+                        <label>ทะเบียนรถ</label>
+                        <input type="text" id="truck_plate" placeholder="เช่น กข 1234">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📷 รูปรถบรรทุก</label>
+                        <div class="photo-upload" onclick="document.getElementById('truck_photo').click()">
+                            <input type="file" id="truck_photo" accept="image/*" capture="environment" onchange="previewPhoto(this, 'truck_preview')">
+                            <div id="truck_preview">
+                                <div class="icon">📷</div>
+                                <div class="text">แตะเพื่อถ่ายรูป</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">⚖️ น้ำหนัก</div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>น้ำหนักรถเปล่า (กก.)</label>
+                            <input type="number" id="weight_empty" placeholder="0" oninput="calculateTotal()">
+                        </div>
+                        <div class="form-group">
+                            <label>น้ำหนักรวมสินค้า (กก.)</label>
+                            <input type="number" id="weight_loaded" placeholder="0" oninput="calculateTotal()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>น้ำหนักไม้สุทธิ (ตัน)</label>
+                        <input type="text" id="weight_net" class="calc-field" readonly value="0.00">
+                    </div>
+
+                    <div class="section-title">💰 ราคา</div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>ราคา/ตัน (บาท)</label>
+                            <input type="number" id="price_per_ton" placeholder="0" oninput="calculateTotal()">
+                        </div>
+                        <div class="form-group">
+                            <label>ยอดขาย (บาท)</label>
+                            <input type="text" id="sale_amount" class="calc-field" readonly value="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="transport_section">
+                        <label>ค่าขนส่ง (บาท)</label>
+                        <input type="number" id="transport_cost" value="500" oninput="calculateTotal()">
+                        <small style="color: #666; font-size: 12px;" id="transport_hint">* ยูคารวม: 500 บาท/เที่ยว</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>💵 ยอดสุทธิ (หลังหักค่าขนส่ง)</label>
+                        <input type="text" id="net_amount" class="total-field" readonly value="0">
+                    </div>
+
+                    <div class="section-title">💳 การรับเงิน</div>
+                    <div class="form-group">
+                        <label>ช่องทางรับเงิน</label>
+                        <select id="payment_channel">
+                            <option value="">-- เลือก --</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="โอนธนาคาร">โอนธนาคาร</option>
+                            <option value="เช็ค">เช็ค</option>
+                            <option value="รอรับเงิน">รอรับเงิน</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="payment_date_group" style="display: none;">
+                        <label>วันที่รับเงิน</label>
+                        <input type="date" id="payment_date">
+                    </div>
+
+                    <div class="form-group">
+                        <label>หมายเหตุ</label>
+                        <textarea id="notes" rows="2" placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"></textarea>
+                    </div>
+                </div>
+
+                <!-- Scaffold Form -->
+                <div id="form-scaffold" class="wood-form" style="display: none;">
+                    <div class="section-title">📅 ข้อมูลทั่วไป</div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>วันที่</label>
+                            <input type="date" id="scaffold_date">
+                        </div>
+                        <div class="form-group">
+                            <label>แปลงที่ตัด</label>
+                            <input type="text" id="scaffold_plot" placeholder="เช่น S1-001">
+                        </div>
+                    </div>
+
+                    <div class="section-title">📏 ขนาดไม้นั่งร้าน</div>
+                    <div class="scaffold-sizes" id="scaffold_sizes">
+                        <button type="button" class="scaffold-size-btn selected" onclick="selectScaffoldSize(this, 2, 6, 29)">2นิ้ว×6ม. (29฿)</button>
+                        <button type="button" class="scaffold-size-btn" onclick="selectScaffoldSize(this, 2, 4, 20)">2นิ้ว×4ม. (20฿)</button>
+                        <button type="button" class="scaffold-size-btn" onclick="selectScaffoldSize(this, 3, 6, 45)">3นิ้ว×6ม. (45฿)</button>
+                        <button type="button" class="scaffold-size-btn" onclick="addCustomScaffoldSize()">+ เพิ่มขนาด</button>
+                    </div>
+
+                    <div class="input-row-3">
+                        <div class="form-group">
+                            <label>เส้นรอบวง (นิ้ว)</label>
+                            <input type="number" id="scaffold_diameter" value="2" oninput="calculateScaffold()">
+                        </div>
+                        <div class="form-group">
+                            <label>ความยาว (ม.)</label>
+                            <input type="number" id="scaffold_length" value="6" step="0.5" oninput="calculateScaffold()">
+                        </div>
+                        <div class="form-group">
+                            <label>ราคา/ท่อน</label>
+                            <input type="number" id="scaffold_price" value="29" oninput="calculateScaffold()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>จำนวน (ท่อน)</label>
+                        <input type="number" id="scaffold_qty" placeholder="0" oninput="calculateScaffold()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>💵 ยอดรวม (บาท)</label>
+                        <input type="text" id="scaffold_total" class="total-field" readonly value="0">
+                    </div>
+
+                    <div class="section-title">💳 การรับเงิน</div>
+                    <div class="form-group">
+                        <label>ช่องทางรับเงิน</label>
+                        <select id="scaffold_payment">
+                            <option value="">-- เลือก --</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="โอนธนาคาร">โอนธนาคาร</option>
+                            <option value="รอรับเงิน">รอรับเงิน</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>หมายเหตุ</label>
+                        <textarea id="scaffold_notes" rows="2" placeholder="หมายเหตุเพิ่มเติม"></textarea>
+                    </div>
+                </div>
+
+                <!-- Teak Form -->
+                <div id="form-teak" class="wood-form" style="display: none;">
+                    <a href="#" class="teak-calc-link" onclick="openTeakCalculator()">
+                        🌳 เปิดโปรแกรมคำนวณราคาไม้สัก
+                    </a>
+
+                    <div class="section-title">📅 ข้อมูลการขาย</div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>วันที่</label>
+                            <input type="date" id="teak_date">
+                        </div>
+                        <div class="form-group">
+                            <label>แปลงที่ตัด</label>
+                            <input type="text" id="teak_plot" placeholder="เช่น S1-001">
+                        </div>
+                    </div>
+
+                    <div class="section-title">📏 ข้อมูลไม้สัก</div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>ความโต DBH (ซม.)</label>
+                            <input type="number" id="teak_dbh" placeholder="30" oninput="calculateTeak()">
+                        </div>
+                        <div class="form-group">
+                            <label>ความยาว (ม.)</label>
+                            <input type="number" id="teak_length" placeholder="6" step="0.5" oninput="calculateTeak()">
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label>ปริมาตร (ลบ.ม.)</label>
+                            <input type="text" id="teak_volume" class="calc-field" readonly value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>ราคา/ลบ.ม.</label>
+                            <input type="number" id="teak_price_per_m3" placeholder="0" oninput="calculateTeak()">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>จำนวนท่อน</label>
+                        <input type="number" id="teak_qty" value="1" oninput="calculateTeak()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ส่วนลด (%)</label>
+                        <input type="number" id="teak_discount" value="0" oninput="calculateTeak()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>💵 ยอดรวม (บาท)</label>
+                        <input type="text" id="teak_total" class="total-field" readonly value="0">
+                    </div>
+
+                    <div class="section-title">💳 การรับเงิน</div>
+                    <div class="form-group">
+                        <label>ช่องทางรับเงิน</label>
+                        <select id="teak_payment">
+                            <option value="">-- เลือก --</option>
+                            <option value="เงินสด">เงินสด</option>
+                            <option value="โอนธนาคาร">โอนธนาคาร</option>
+                            <option value="เช็ค">เช็ค</option>
+                            <option value="รอรับเงิน">รอรับเงิน</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>หมายเหตุ</label>
+                        <textarea id="teak_notes" rows="2" placeholder="หมายเหตุเพิ่มเติม"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="saveSale()">
+                    <span>💾</span> บันทึกการขาย
+                </button>
+                <button class="btn btn-secondary" onclick="clearForm()">
+                    <span>🔄</span> ล้างข้อมูล
+                </button>
+            </div>
+
+            <!-- Tab 2: Daily Summary -->
+            <div id="tab-summary" class="tab-content">
+                <div class="section-title">📊 สรุปยอดขายวันนี้</div>
+                <div class="form-group">
+                    <input type="date" id="summary_date" onchange="loadSummary()">
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-title">🪵 ยอดขายตามประเภท</div>
+                    <div class="summary-row">
+                        <span>🌲 ยูคารวม</span>
+                        <span id="sum_eucalyptus_bulk">0 บาท</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>📏 ยูคาคัด</span>
+                        <span id="sum_eucalyptus_graded">0 บาท</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>🎋 ไม้นั่งร้าน</span>
+                        <span id="sum_scaffold">0 บาท</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>🌳 ไม้สัก</span>
+                        <span id="sum_teak">0 บาท</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>💰 รวมทั้งหมด</span>
+                        <span id="sum_total">0 บาท</span>
+                    </div>
+                </div>
+
+                <div class="summary-card" style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);">
+                    <div class="summary-title" style="color: #1565c0;">📦 ปริมาณขาย</div>
+                    <div class="summary-row">
+                        <span>ยูคารวม</span>
+                        <span id="qty_eucalyptus_bulk">0 ตัน</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>ยูคาคัด</span>
+                        <span id="qty_eucalyptus_graded">0 ตัน</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>ไม้นั่งร้าน</span>
+                        <span id="qty_scaffold">0 ท่อน</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>ไม้สัก</span>
+                        <span id="qty_teak">0 ลบ.ม.</span>
+                    </div>
+                </div>
+
+                <div class="summary-card" style="background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);">
+                    <div class="summary-title" style="color: #c2185b;">🚛 ค่าขนส่ง</div>
+                    <div class="summary-row">
+                        <span>จำนวนเที่ยว</span>
+                        <span id="transport_trips">0 เที่ยว</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>ค่าขนส่งรวม</span>
+                        <span id="transport_total">0 บาท</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: History -->
+            <div id="tab-history" class="tab-content">
+                <div class="section-title">📋 ประวัติการขาย</div>
+                
+                <div class="date-filter">
+                    <input type="date" id="history_start">
+                    <span>ถึง</span>
+                    <input type="date" id="history_end">
+                    <button class="btn-filter" onclick="loadHistory()">🔍</button>
+                </div>
+
+                <div id="history_list">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>ยังไม่มีข้อมูลการขาย</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Settings -->
+            <div id="tab-settings" class="tab-content">
+                <div class="section-title">💰 ตั้งค่าราคาเริ่มต้น</div>
+                
+                <div class="price-setting">
+                    <label>🌲 ยูคารวม (บาท/ตัน)</label>
+                    <input type="number" id="default_eucalyptus_bulk" value="1200">
+                </div>
+                
+                <div class="price-setting">
+                    <label>📏 ยูคาคัด (บาท/ตัน)</label>
+                    <input type="number" id="default_eucalyptus_graded" value="2500">
+                </div>
+                
+                <div class="price-setting">
+                    <label>🎋 นั่งร้าน 2"×6ม. (บาท/ท่อน)</label>
+                    <input type="number" id="default_scaffold" value="29">
+                </div>
+
+                <div class="section-title">🚛 ค่าขนส่ง</div>
+                
+                <div class="price-setting">
+                    <label>ยูคารวม (บาท/เที่ยว)</label>
+                    <input type="number" id="default_transport_bulk" value="500">
+                </div>
+                
+                <div class="price-setting">
+                    <label>ยูคาคัด (บาท/ตัน)</label>
+                    <input type="number" id="default_transport_graded" value="450">
+                </div>
+
+                <div class="section-title">📏 ขนาดไม้นั่งร้าน</div>
+                <div id="scaffold_size_settings">
+                    <!-- Dynamic scaffold sizes -->
+                </div>
+                <button class="btn btn-secondary" onclick="addScaffoldSizeSetting()">
+                    <span>➕</span> เพิ่มขนาด
+                </button>
+
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="saveSettings()">
+                        <span>💾</span> บันทึกการตั้งค่า
+                    </button>
+                </div>
+
+                <div class="section-title" style="margin-top: 30px;">🔗 เชื่อมต่อ Google Sheet</div>
+                <div class="form-group">
+                    <label>Google Apps Script URL</label>
+                    <input type="text" id="gas_url" placeholder="https://script.google.com/...">
+                    <small style="color: #666; font-size: 12px;">* ใส่ URL ของ Web App เพื่อบันทึกข้อมูลลง Google Sheet</small>
+                </div>
+                <button class="btn btn-secondary" onclick="testConnection()">
+                    <span>🔄</span> ทดสอบการเชื่อมต่อ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ============ VARIABLES ============
+        let currentWoodType = 'eucalyptus_bulk';
+        let salesData = JSON.parse(localStorage.getItem('salesData') || '[]');
+        let settings = JSON.parse(localStorage.getItem('woodSalesSettings') || '{}');
+
+        // ============ INITIALIZATION ============
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('sale_date').value = today;
+            document.getElementById('scaffold_date').value = today;
+            document.getElementById('teak_date').value = today;
+            document.getElementById('summary_date').value = today;
+            document.getElementById('history_start').value = today;
+            document.getElementById('history_end').value = today;
+            
+            // Set current time
+            const now = new Date();
+            document.getElementById('sale_time').value = now.toTimeString().slice(0,5);
+
+            // Load settings
+            loadSettings();
+            
+            // Load summary
+            loadSummary();
+
+            // Payment channel change handler
+            document.getElementById('payment_channel').addEventListener('change', function() {
+                const dateGroup = document.getElementById('payment_date_group');
+                if (this.value && this.value !== 'รอรับเงิน') {
+                    dateGroup.style.display = 'block';
+                    document.getElementById('payment_date').value = today;
+                } else {
+                    dateGroup.style.display = 'none';
+                }
+            });
+        });
+
+        // ============ TAB SWITCHING ============
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            // Load data for specific tabs
+            if (tabName === 'summary') loadSummary();
+            if (tabName === 'history') loadHistory();
+        }
+
+        // ============ WOOD TYPE SELECTION ============
+        function selectWoodType(type) {
+            currentWoodType = type;
+            
+            // Update buttons
+            document.querySelectorAll('.wood-type-btn').forEach(btn => btn.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+
+            // Show/hide forms
+            document.querySelectorAll('.wood-form').forEach(form => form.style.display = 'none');
+            
+            if (type === 'eucalyptus_bulk' || type === 'eucalyptus_graded') {
+                document.getElementById('form-eucalyptus').style.display = 'block';
+                
+                // Update transport hint
+                const hint = document.getElementById('transport_hint');
+                const transportInput = document.getElementById('transport_cost');
+                
+                if (type === 'eucalyptus_bulk') {
+                    hint.textContent = '* ยูคารวม: 500 บาท/เที่ยว';
+                    transportInput.value = settings.transport_bulk || 500;
+                } else {
+                    hint.textContent = '* ยูคาคัด: คำนวณจาก น้ำหนัก × 450 บาท/ตัน';
+                    transportInput.value = 0;
+                }
+
+                // Set default price
+                const priceInput = document.getElementById('price_per_ton');
+                if (type === 'eucalyptus_bulk') {
+                    priceInput.value = settings.eucalyptus_bulk || '';
+                } else {
+                    priceInput.value = settings.eucalyptus_graded || '';
+                }
+                
+            } else if (type === 'scaffold') {
+                document.getElementById('form-scaffold').style.display = 'block';
+            } else if (type === 'teak') {
+                document.getElementById('form-teak').style.display = 'block';
+            }
+
+            calculateTotal();
+        }
+
+        // ============ CALCULATIONS ============
+        function calculateTotal() {
+            if (currentWoodType === 'eucalyptus_bulk' || currentWoodType === 'eucalyptus_graded') {
+                const weightEmpty = parseFloat(document.getElementById('weight_empty').value) || 0;
+                const weightLoaded = parseFloat(document.getElementById('weight_loaded').value) || 0;
+                const pricePerTon = parseFloat(document.getElementById('price_per_ton').value) || 0;
+                let transportCost = parseFloat(document.getElementById('transport_cost').value) || 0;
+
+                // Calculate net weight in tons
+                const weightNet = (weightLoaded - weightEmpty) / 1000;
+                document.getElementById('weight_net').value = weightNet.toFixed(2);
+
+                // Calculate sale amount
+                const saleAmount = weightNet * pricePerTon;
+                document.getElementById('sale_amount').value = saleAmount.toLocaleString('th-TH');
+
+                // Calculate transport for graded eucalyptus
+                if (currentWoodType === 'eucalyptus_graded') {
+                    transportCost = weightNet * (settings.transport_graded || 450);
+                    document.getElementById('transport_cost').value = Math.round(transportCost);
+                }
+
+                // Calculate net amount
+                const netAmount = saleAmount - transportCost;
+                document.getElementById('net_amount').value = netAmount.toLocaleString('th-TH');
+            }
+        }
+
+        function calculateScaffold() {
+            const qty = parseFloat(document.getElementById('scaffold_qty').value) || 0;
+            const price = parseFloat(document.getElementById('scaffold_price').value) || 0;
+            const total = qty * price;
+            document.getElementById('scaffold_total').value = total.toLocaleString('th-TH');
+        }
+
+        function calculateTeak() {
+            const dbh = parseFloat(document.getElementById('teak_dbh').value) || 0;
+            const length = parseFloat(document.getElementById('teak_length').value) || 0;
+            const pricePerM3 = parseFloat(document.getElementById('teak_price_per_m3').value) || 0;
+            const qty = parseFloat(document.getElementById('teak_qty').value) || 1;
+            const discount = parseFloat(document.getElementById('teak_discount').value) || 0;
+
+            // Calculate volume (simplified formula)
+            const volume = 0.00000796 * Math.pow(dbh, 2) * length;
+            document.getElementById('teak_volume').value = volume.toFixed(6);
+
+            // Calculate total
+            const subtotal = volume * pricePerM3 * qty;
+            const discountAmount = subtotal * (discount / 100);
+            const total = subtotal - discountAmount;
+            document.getElementById('teak_total').value = total.toLocaleString('th-TH', {minimumFractionDigits: 2});
+        }
+
+        // ============ SCAFFOLD SIZE SELECTION ============
+        function selectScaffoldSize(btn, diameter, length, price) {
+            document.querySelectorAll('.scaffold-size-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            
+            document.getElementById('scaffold_diameter').value = diameter;
+            document.getElementById('scaffold_length').value = length;
+            document.getElementById('scaffold_price').value = price;
+            
+            calculateScaffold();
+        }
+
+        function addCustomScaffoldSize() {
+            const diameter = prompt('เส้นรอบวง (นิ้ว):', '2');
+            const length = prompt('ความยาว (เมตร):', '6');
+            const price = prompt('ราคา (บาท/ท่อน):', '29');
+
+            if (diameter && length && price) {
+                const container = document.getElementById('scaffold_sizes');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'scaffold-size-btn';
+                btn.textContent = `${diameter}นิ้ว×${length}ม. (${price}฿)`;
+                btn.onclick = function() { selectScaffoldSize(this, diameter, length, price); };
+                container.insertBefore(btn, container.lastElementChild);
+            }
+        }
+
+        // ============ PHOTO HANDLING ============
+        function previewPhoto(input, previewId) {
+            const preview = document.getElementById(previewId);
+            const file = input.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" class="photo-preview">`;
+                    preview.parentElement.classList.add('has-photo');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // ============ SAVE SALE ============
+        function saveSale() {
+            let saleRecord = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                woodType: currentWoodType
+            };
+
+            if (currentWoodType === 'eucalyptus_bulk' || currentWoodType === 'eucalyptus_graded') {
+                saleRecord.date = document.getElementById('sale_date').value;
+                saleRecord.time = document.getElementById('sale_time').value;
+                saleRecord.plotCode = document.getElementById('plot_code').value;
+                saleRecord.truckPlate = document.getElementById('truck_plate').value;
+                saleRecord.weightEmpty = parseFloat(document.getElementById('weight_empty').value) || 0;
+                saleRecord.weightLoaded = parseFloat(document.getElementById('weight_loaded').value) || 0;
+                saleRecord.weightNet = parseFloat(document.getElementById('weight_net').value) || 0;
+                saleRecord.pricePerTon = parseFloat(document.getElementById('price_per_ton').value) || 0;
+                saleRecord.saleAmount = parseFloat(document.getElementById('sale_amount').value.replace(/,/g, '')) || 0;
+                saleRecord.transportCost = parseFloat(document.getElementById('transport_cost').value) || 0;
+                saleRecord.netAmount = parseFloat(document.getElementById('net_amount').value.replace(/,/g, '')) || 0;
+                saleRecord.paymentChannel = document.getElementById('payment_channel').value;
+                saleRecord.paymentDate = document.getElementById('payment_date').value;
+                saleRecord.notes = document.getElementById('notes').value;
+
+                // Photo
+                const photoInput = document.getElementById('truck_photo');
+                if (photoInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        saleRecord.photo = e.target.result;
+                        finalizeSave(saleRecord);
+                    };
+                    reader.readAsDataURL(photoInput.files[0]);
+                    return;
+                }
+
+            } else if (currentWoodType === 'scaffold') {
+                saleRecord.date = document.getElementById('scaffold_date').value;
+                saleRecord.plotCode = document.getElementById('scaffold_plot').value;
+                saleRecord.diameter = parseFloat(document.getElementById('scaffold_diameter').value) || 0;
+                saleRecord.length = parseFloat(document.getElementById('scaffold_length').value) || 0;
+                saleRecord.pricePerPiece = parseFloat(document.getElementById('scaffold_price').value) || 0;
+                saleRecord.quantity = parseFloat(document.getElementById('scaffold_qty').value) || 0;
+                saleRecord.netAmount = parseFloat(document.getElementById('scaffold_total').value.replace(/,/g, '')) || 0;
+                saleRecord.paymentChannel = document.getElementById('scaffold_payment').value;
+                saleRecord.notes = document.getElementById('scaffold_notes').value;
+
+            } else if (currentWoodType === 'teak') {
+                saleRecord.date = document.getElementById('teak_date').value;
+                saleRecord.plotCode = document.getElementById('teak_plot').value;
+                saleRecord.dbh = parseFloat(document.getElementById('teak_dbh').value) || 0;
+                saleRecord.length = parseFloat(document.getElementById('teak_length').value) || 0;
+                saleRecord.volume = parseFloat(document.getElementById('teak_volume').value) || 0;
+                saleRecord.pricePerM3 = parseFloat(document.getElementById('teak_price_per_m3').value) || 0;
+                saleRecord.quantity = parseFloat(document.getElementById('teak_qty').value) || 1;
+                saleRecord.discount = parseFloat(document.getElementById('teak_discount').value) || 0;
+                saleRecord.netAmount = parseFloat(document.getElementById('teak_total').value.replace(/,/g, '')) || 0;
+                saleRecord.paymentChannel = document.getElementById('teak_payment').value;
+                saleRecord.notes = document.getElementById('teak_notes').value;
+            }
+
+            finalizeSave(saleRecord);
+        }
+
+        function finalizeSave(record) {
+            // Validate
+            if (!record.date) {
+                showToast('กรุณาระบุวันที่', 'error');
+                return;
+            }
+            if (record.netAmount <= 0) {
+                showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+                return;
+            }
+
+            // Save to local storage
+            salesData.push(record);
+            localStorage.setItem('salesData', JSON.stringify(salesData));
+
+            // Try to save to Google Sheet
+            saveToGoogleSheet(record);
+
+            showToast('✅ บันทึกสำเร็จ!', 'success');
+            clearForm();
+            loadSummary();
+        }
+
+        // ============ GOOGLE SHEET INTEGRATION ============
+        function saveToGoogleSheet(record) {
+            const gasUrl = settings.gasUrl || localStorage.getItem('gasUrl');
+            if (!gasUrl) return;
+
+            fetch(gasUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(record)
+            }).catch(err => console.log('Sheet sync failed:', err));
+        }
+
+        function testConnection() {
+            const url = document.getElementById('gas_url').value;
+            if (!url) {
+                showToast('กรุณาใส่ URL', 'error');
+                return;
+            }
+
+            settings.gasUrl = url;
+            localStorage.setItem('gasUrl', url);
+            localStorage.setItem('woodSalesSettings', JSON.stringify(settings));
+            
+            showToast('✅ บันทึก URL แล้ว', 'success');
+        }
+
+        // ============ CLEAR FORM ============
+        function clearForm() {
+            if (currentWoodType === 'eucalyptus_bulk' || currentWoodType === 'eucalyptus_graded') {
+                document.getElementById('plot_code').value = '';
+                document.getElementById('truck_plate').value = '';
+                document.getElementById('weight_empty').value = '';
+                document.getElementById('weight_loaded').value = '';
+                document.getElementById('weight_net').value = '0.00';
+                document.getElementById('sale_amount').value = '0';
+                document.getElementById('net_amount').value = '0';
+                document.getElementById('payment_channel').value = '';
+                document.getElementById('payment_date').value = '';
+                document.getElementById('notes').value = '';
+                document.getElementById('truck_preview').innerHTML = '<div class="icon">📷</div><div class="text">แตะเพื่อถ่ายรูป</div>';
+                document.querySelector('.photo-upload').classList.remove('has-photo');
+            } else if (currentWoodType === 'scaffold') {
+                document.getElementById('scaffold_plot').value = '';
+                document.getElementById('scaffold_qty').value = '';
+                document.getElementById('scaffold_total').value = '0';
+                document.getElementById('scaffold_notes').value = '';
+            } else if (currentWoodType === 'teak') {
+                document.getElementById('teak_plot').value = '';
+                document.getElementById('teak_dbh').value = '';
+                document.getElementById('teak_length').value = '';
+                document.getElementById('teak_volume').value = '0';
+                document.getElementById('teak_price_per_m3').value = '';
+                document.getElementById('teak_qty').value = '1';
+                document.getElementById('teak_discount').value = '0';
+                document.getElementById('teak_total').value = '0';
+                document.getElementById('teak_notes').value = '';
+            }
+        }
+
+        // ============ LOAD SUMMARY ============
+        function loadSummary() {
+            const date = document.getElementById('summary_date').value;
+            const filtered = salesData.filter(s => s.date === date);
+
+            let sums = {
+                eucalyptus_bulk: { amount: 0, qty: 0 },
+                eucalyptus_graded: { amount: 0, qty: 0 },
+                scaffold: { amount: 0, qty: 0 },
+                teak: { amount: 0, qty: 0 },
+                transport: { trips: 0, amount: 0 }
+            };
+
+            filtered.forEach(s => {
+                if (s.woodType === 'eucalyptus_bulk') {
+                    sums.eucalyptus_bulk.amount += s.netAmount || 0;
+                    sums.eucalyptus_bulk.qty += s.weightNet || 0;
+                    sums.transport.trips++;
+                    sums.transport.amount += s.transportCost || 0;
+                } else if (s.woodType === 'eucalyptus_graded') {
+                    sums.eucalyptus_graded.amount += s.netAmount || 0;
+                    sums.eucalyptus_graded.qty += s.weightNet || 0;
+                    sums.transport.amount += s.transportCost || 0;
+                } else if (s.woodType === 'scaffold') {
+                    sums.scaffold.amount += s.netAmount || 0;
+                    sums.scaffold.qty += s.quantity || 0;
+                } else if (s.woodType === 'teak') {
+                    sums.teak.amount += s.netAmount || 0;
+                    sums.teak.qty += s.volume || 0;
+                }
+            });
+
+            const total = sums.eucalyptus_bulk.amount + sums.eucalyptus_graded.amount + 
+                         sums.scaffold.amount + sums.teak.amount;
+
+            document.getElementById('sum_eucalyptus_bulk').textContent = sums.eucalyptus_bulk.amount.toLocaleString('th-TH') + ' บาท';
+            document.getElementById('sum_eucalyptus_graded').textContent = sums.eucalyptus_graded.amount.toLocaleString('th-TH') + ' บาท';
+            document.getElementById('sum_scaffold').textContent = sums.scaffold.amount.toLocaleString('th-TH') + ' บาท';
+            document.getElementById('sum_teak').textContent = sums.teak.amount.toLocaleString('th-TH') + ' บาท';
+            document.getElementById('sum_total').textContent = total.toLocaleString('th-TH') + ' บาท';
+
+            document.getElementById('qty_eucalyptus_bulk').textContent = sums.eucalyptus_bulk.qty.toFixed(2) + ' ตัน';
+            document.getElementById('qty_eucalyptus_graded').textContent = sums.eucalyptus_graded.qty.toFixed(2) + ' ตัน';
+            document.getElementById('qty_scaffold').textContent = sums.scaffold.qty.toLocaleString('th-TH') + ' ท่อน';
+            document.getElementById('qty_teak').textContent = sums.teak.qty.toFixed(4) + ' ลบ.ม.';
+
+            document.getElementById('transport_trips').textContent = sums.transport.trips + ' เที่ยว';
+            document.getElementById('transport_total').textContent = sums.transport.amount.toLocaleString('th-TH') + ' บาท';
+        }
+
+        // ============ LOAD HISTORY ============
+        function loadHistory() {
+            const start = document.getElementById('history_start').value;
+            const end = document.getElementById('history_end').value;
+            
+            const filtered = salesData.filter(s => s.date >= start && s.date <= end)
+                                      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            const container = document.getElementById('history_list');
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>ไม่พบข้อมูลในช่วงวันที่เลือก</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '<table class="history-table"><thead><tr><th>วันที่</th><th>ประเภท</th><th>ปริมาณ</th><th>ยอด</th></tr></thead><tbody>';
+
+            const woodTypeLabels = {
+                'eucalyptus_bulk': 'ยูคารวม',
+                'eucalyptus_graded': 'ยูคาคัด',
+                'scaffold': 'นั่งร้าน',
+                'teak': 'ไม้สัก'
+            };
+
+            const badgeClasses = {
+                'eucalyptus_bulk': 'badge-green',
+                'eucalyptus_graded': 'badge-blue',
+                'scaffold': 'badge-orange',
+                'teak': 'badge-purple'
+            };
+
+            filtered.forEach(s => {
+                let qty = '';
+                if (s.woodType === 'eucalyptus_bulk' || s.woodType === 'eucalyptus_graded') {
+                    qty = (s.weightNet || 0).toFixed(2) + ' ตัน';
+                } else if (s.woodType === 'scaffold') {
+                    qty = (s.quantity || 0) + ' ท่อน';
+                } else if (s.woodType === 'teak') {
+                    qty = (s.volume || 0).toFixed(4) + ' ลบ.ม.';
+                }
+
+                html += `
+                    <tr onclick="viewSaleDetail(${s.id})">
+                        <td>${s.date}</td>
+                        <td><span class="badge ${badgeClasses[s.woodType]}">${woodTypeLabels[s.woodType]}</span></td>
+                        <td>${qty}</td>
+                        <td>${(s.netAmount || 0).toLocaleString('th-TH')}</td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        function viewSaleDetail(id) {
+            const sale = salesData.find(s => s.id === id);
+            if (!sale) return;
+            
+            // Show detail (simplified)
+            alert(JSON.stringify(sale, null, 2));
+        }
+
+        // ============ SETTINGS ============
+        function loadSettings() {
+            if (settings.eucalyptus_bulk) {
+                document.getElementById('default_eucalyptus_bulk').value = settings.eucalyptus_bulk;
+            }
+            if (settings.eucalyptus_graded) {
+                document.getElementById('default_eucalyptus_graded').value = settings.eucalyptus_graded;
+            }
+            if (settings.scaffold) {
+                document.getElementById('default_scaffold').value = settings.scaffold;
+            }
+            if (settings.transport_bulk) {
+                document.getElementById('default_transport_bulk').value = settings.transport_bulk;
+            }
+            if (settings.transport_graded) {
+                document.getElementById('default_transport_graded').value = settings.transport_graded;
+            }
+            if (settings.gasUrl) {
+                document.getElementById('gas_url').value = settings.gasUrl;
+            }
+        }
+
+        function saveSettings() {
+            settings.eucalyptus_bulk = parseFloat(document.getElementById('default_eucalyptus_bulk').value) || 0;
+            settings.eucalyptus_graded = parseFloat(document.getElementById('default_eucalyptus_graded').value) || 0;
+            settings.scaffold = parseFloat(document.getElementById('default_scaffold').value) || 0;
+            settings.transport_bulk = parseFloat(document.getElementById('default_transport_bulk').value) || 0;
+            settings.transport_graded = parseFloat(document.getElementById('default_transport_graded').value) || 0;
+            settings.gasUrl = document.getElementById('gas_url').value;
+
+            localStorage.setItem('woodSalesSettings', JSON.stringify(settings));
+            showToast('✅ บันทึกการตั้งค่าแล้ว', 'success');
+        }
+
+        // ============ TEAK CALCULATOR ============
+        function openTeakCalculator() {
+            // Open existing teak calculator or show inline
+            window.open('teak_calculator_enhanced.html', '_blank');
+        }
+
+        // ============ TOAST ============
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type + ' show';
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+    </script>
+</body>
+</html>
